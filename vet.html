@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Top vet clinics — mewo-meow-meow</title>
+
+  <link rel="stylesheet" href="style.css">
+  <style>
+    /* ===== Стили только для страницы vet advices (остальное — в style.css) ===== */
+
+    /* страница может расти вниз, если клиник много */
+    .vet-stage { display: flow-root; overflow-x: clip; overflow-y: visible; }
+    .vet-stage .arc-l, .vet-stage .arc-r { height: auto; bottom: 0; }
+    html { scroll-behavior: smooth; }
+    #clinics { scroll-margin-top: calc(40 * var(--px)); }
+
+    /* белая карточка — тот же вид, что на главной, но растёт по содержимому */
+    .vet-card {
+      position: relative;
+      margin: calc(233 * var(--px)) 0 0 calc(198 * var(--px));
+      width: calc(1270 * var(--px));
+      min-height: calc(713 * var(--px));
+      padding: calc(557 * var(--px)) calc(56 * var(--px)) calc(48 * var(--px));
+      background: var(--card);
+      border-left: calc(3 * var(--px)) solid var(--ink);
+      border-right: calc(3 * var(--px)) solid var(--ink);
+    }
+
+    /* заголовок должен быть НАД белой карточкой */
+    .vet-stage .welcome, .vet-stage .name { z-index: 4; }
+
+    /* заголовок на словацком и чешском */
+    html[lang="sk"] .vet-stage .name,
+    html[lang="cs"] .vet-stage .name { font-size: calc(80 * var(--px)); top: calc(383 * var(--px)); }
+
+    /* страны */
+    .vet-section + .vet-section { margin-top: calc(44 * var(--px)); }
+    .vet-country {
+      display: flex; align-items: center; gap: calc(16 * var(--px));
+      margin-bottom: calc(20 * var(--px)); padding-bottom: calc(10 * var(--px));
+      border-bottom: calc(4 * var(--px)) solid var(--pink);
+      font-family: "Baloo 2", "Arial Black", sans-serif; font-weight: 800;
+      font-size: calc(42 * var(--px)); line-height: 1; color: var(--pink-deep);
+    }
+    .vet-flag {
+      width: calc(60 * var(--px)); height: calc(40 * var(--px));
+      border: calc(3 * var(--px)) solid var(--ink); border-radius: calc(7 * var(--px));
+    }
+
+    /* карточки клиник (в стиле трёх блоков на главной) */
+    .vet-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: calc(22 * var(--px)); }
+    .clinic {
+      display: flex; align-items: flex-start; gap: calc(18 * var(--px));
+      padding: calc(22 * var(--px));
+      background: #ffe3f4; border-radius: calc(26 * var(--px));
+    }
+    .clinic .circle { flex: none; }
+    .clinic-name { font-size: calc(28 * var(--px)); font-weight: 800; line-height: 1.1; }
+    .clinic-note { margin-top: calc(4 * var(--px)); font-size: calc(20 * var(--px)); font-weight: 600; color: #6a6280; }
+    .clinic-addr { margin-top: calc(10 * var(--px)); font-size: calc(22 * var(--px)); font-weight: 700; color: #3a3350; }
+    .clinic-links { margin-top: calc(14 * var(--px)); display: flex; flex-wrap: wrap; gap: calc(10 * var(--px)); }
+    .clinic-link {
+      display: inline-block; padding: calc(4 * var(--px)) calc(18 * var(--px));
+      background: #ffa3e4; color: var(--ink);
+      border: calc(3 * var(--px)) solid #d3206f; border-radius: 999px;
+      font-size: calc(20 * var(--px)); font-weight: 800;
+      transition: transform .15s;
+    }
+    .clinic-link.alt { background: transparent; }
+    .clinic-link:hover { transform: translateY(calc(-2 * var(--px))); }
+
+    /* узкая полоска «скоро появятся» в конце каждой страны */
+    .clinic--soon {
+      grid-column: 1 / -1;
+      align-items: center; justify-content: center; text-align: center;
+      padding: calc(14 * var(--px));
+      background: rgba(255, 255, 255, .6);
+      border: calc(4 * var(--px)) dashed var(--pink);
+      font-size: calc(22 * var(--px)); font-weight: 700; color: #5d5576;
+    }
+
+    .vet-note { margin-top: calc(36 * var(--px)); text-align: center; font-size: calc(20 * var(--px)); font-weight: 600; color: #5d5576; }
+  </style>
+</head>
+
+<body data-title="vtitle">
+
+<!-- Иконки, которые используются на странице -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="paw" viewBox="0 0 64 64">
+    <ellipse cx="12" cy="29" rx="6.5" ry="9.5" transform="rotate(-22 12 29)"/>
+    <ellipse cx="25" cy="14" rx="6.5" ry="10" transform="rotate(-8 25 14)"/>
+    <ellipse cx="41" cy="14" rx="6.5" ry="10" transform="rotate(8 41 14)"/>
+    <ellipse cx="54" cy="29" rx="6.5" ry="9.5" transform="rotate(22 54 29)"/>
+    <path d="M32 30c-10 0-19 10-19 19 0 7 6 9 11 8 3-1 5-2 8-2s5 1 8 2c5 1 11-1 11-8 0-9-9-19-19-19z"/>
+  </symbol>
+  <symbol id="heart" viewBox="0 0 64 58">
+    <path d="M32 56C10 40 3 28 3 18 3 10 9 4 17 4c6 0 11 4 15 9 4-5 9-9 15-9 8 0 14 6 14 14 0 10-7 22-29 38z"/>
+  </symbol>
+  <!-- флаги -->
+  <symbol id="flag-en" viewBox="0 0 60 40">
+    <rect width="60" height="40" fill="#012169"/>
+    <path d="M0 0L60 40M60 0L0 40" stroke="#fff" stroke-width="8"/>
+    <path d="M0 0L60 40M60 0L0 40" stroke="#c8102e" stroke-width="3"/>
+    <path d="M30 0V40M0 20H60" stroke="#fff" stroke-width="13"/>
+    <path d="M30 0V40M0 20H60" stroke="#c8102e" stroke-width="8"/>
+  </symbol>
+  <symbol id="flag-sk" viewBox="0 0 60 40">
+    <rect width="60" height="14" fill="#fff"/>
+    <rect y="13.4" width="60" height="13.4" fill="#0b4ea2"/>
+    <rect y="26.6" width="60" height="13.4" fill="#ee1c25"/>
+    <path d="M13 8h16v13c0 7-8 11-8 11s-8-4-8-11z" fill="#ee1c25" stroke="#fff" stroke-width="1.6"/>
+    <path d="M21 11v15M17 15h8M18 19h6" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
+    <path d="M14.5 26c2-3 4-3 6.5-1 2.5-2 4.5-2 6.5 1-1 3-4 5-6.5 6.5-2.500-1.500-5.500-3.500-6.500-6.500z" fill="#0b4ea2"/>
+  </symbol>
+  <symbol id="flag-cz" viewBox="0 0 60 40">
+    <rect width="60" height="20" fill="#fff"/>
+    <rect y="20" width="60" height="20" fill="#d7141a"/>
+    <path d="M0 0L30 20L0 40z" fill="#11457e"/>
+  </symbol>
+</svg>
+
+<main class="stage vet-stage">
+
+  <!-- ================= ШАПКА ================= -->
+  <div class="abs header z1"></div>
+
+  <a class="t logo z2" href="index.html" style="--x:22; --y:5; --fs:94">mewo-meow-meow</a>
+  <div class="t tagline z2" style="--x:22; --y:89; --fs:36"data-i18n="tagline">your animal portal</div>
+
+  <a class="abs login z3" href="login.html">
+    <span class="t" style="--x:42; --y:18; --fs:39" data-i18n="login">Log in</span>
+    <svg class="ico" viewBox="0 0 64 64" style="left:calc(185*var(--px)); top:calc(20*var(--px)); width:calc(36*var(--px)); height:calc(36*var(--px))"><use href="#paw"/></svg>
+  </a>
+
+  <!-- переключатель языка: флаг + выпадающий список -->
+  <div class="abs lang z5" id="lang" style="--x:1378; --y:114; --w:158; --h:46">
+    <button type="button" class="lang-current" id="langBtn" aria-haspopup="listbox" aria-expanded="false" aria-label="Language">
+      <svg class="flag" viewBox="0 0 60 40" id="langFlag"><use href="#flag-en"/></svg>
+      <span id="langCode">ENG</span>
+      <svg class="caret" viewBox="0 0 16 16" fill="none" stroke="#14101f" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6l5 5 5-5"/></svg>
+    </button>
+    <ul class="lang-list" id="langList" role="listbox" hidden>
+      <li data-item="en"><button type="button" data-lang="en"><svg class="flag" viewBox="0 0 60 40"><use href="#flag-en"/></svg>ENG</button></li>
+      <li data-item="sk"><button type="button" data-lang="sk"><svg class="flag" viewBox="0 0 60 40"><use href="#flag-sk"/></svg>SK</button></li>
+      <li data-item="cs"><button type="button" data-lang="cs"><svg class="flag" viewBox="0 0 60 40"><use href="#flag-cz"/></svg>CZ</button></li>
+    </ul>
+  </div>
+
+  <!-- животные в шапке -->
+  <img class="abs z2" src="images/cat-peek-left.png"  alt="" style="--x:340;  --y:80;  --w:185; --h:100">
+  <img class="abs z2" src="images/chick.png"          alt="" style="--x:822;  --y:104; --w:112; --h:74">
+  <svg class="abs z2 heart" style="--x:907; --y:117; --w:22; --h:20" viewBox="0 0 64 58"><use href="#heart" fill="currentColor"/></svg>
+  <img class="abs z2" src="images/cat-peek-right.png" alt="" style="--x:1036; --y:30;  --w:332; --h:150">
+  <img class="abs z4" src="images/goose.png"          alt="" style="--x:1540; --y:134; --w:120; --h:144">
+
+  <!-- ================= МЕНЮ ================= -->
+  <nav class="abs nav z3" aria-label="Main">
+    <a class="t c" href="blog.html"   style="--x:304;  --y:11; --fs:28" data-i18n="blog">blog</a>
+    <a class="t c" href="eshop.html"  style="--x:624;  --y:11; --fs:28" data-i18n="eshop">e-shop</a>
+    <a class="t c" aria-current="page" href="vet.html"    style="--x:1018; --y:11; --fs:28" data-i18n="vet">vet advices</a>
+  </nav>
+
+  <!-- ================= БОКОВЫЕ ЧАСТИ ================= -->
+  <div class="abs arc-l z1"></div>
+  <div class="abs arc-r z1"></div>
+
+  <img class="abs z4" src="images/husky.png"            alt="" style="--x:50;   --y:274; --w:147; --h:251">
+  <img class="abs z4" src="images/bird-left.png"        alt="" style="--x:24;   --y:550; --w:100; --h:70">
+  <img class="abs z4" src="images/butterfly.png"        alt="" style="--x:124;  --y:638; --w:56;  --h:54">
+  <img class="abs z4" src="images/cat-bottom-left.png"  alt="" style="--x:4;    --y:700; --w:181; --h:215">
+  <img class="abs z4" src="images/bird-right.png"       alt="" style="--x:1574; --y:334; --w:84;  --h:64">
+  <img class="abs z4" src="images/cat-right-peek.png"   alt="" style="--x:1469; --y:386; --w:131; --h:228">
+  <img class="abs z4" src="images/cat-bottom-right.png" alt="" style="--x:1470; --y:760; --w:192; --h:155">
+
+  <!-- сердечки и лапки на голубом фоне -->
+  <svg class="abs z2 heart" style="--x:90;   --y:276; --w:24; --h:22" viewBox="0 0 64 58"><use href="#heart" fill="currentColor"/></svg>
+  <svg class="abs z2 heart" style="--x:1497; --y:352; --w:24; --h:22" viewBox="0 0 64 58"><use href="#heart" fill="currentColor"/></svg>
+  <svg class="abs z2 heart" style="--x:1505; --y:732; --w:26; --h:24" viewBox="0 0 64 58"><use href="#heart" fill="currentColor"/></svg>
+  <svg class="abs z2" style="--x:26;   --y:472; --w:44; --h:44; color:#bff4fa" viewBox="0 0 64 64"><use href="#paw" fill="currentColor"/></svg>
+  <svg class="abs z2" style="--x:1566; --y:578; --w:40; --h:40; color:#bff4fa" viewBox="0 0 64 64"><use href="#paw" fill="currentColor"/></svg>
+
+  <!-- ================= БЕЛАЯ КАРТОЧКА ================= -->
+  <section class="vet-card z2">
+    <div id="clinics"></div>
+    <div id="vetSections"></div>
+    <p class="vet-note" data-i18n="vnote">Information may change — please check the clinic's website or call before visiting.</p>
+  </section>
+
+  <!-- розовые пятна и лапки на фоне -->
+  <div class="abs blob z3" style="--x:232;  --y:520; --w:350; --h:220"></div>
+  <div class="abs blob z3" style="--x:1098; --y:585; --w:345; --h:155"></div>
+
+  <svg class="abs z3 paw-bg" style="--x:258;  --y:308; --w:68; --h:66; transform:rotate(-12deg)" viewBox="0 0 64 64"><use href="#paw" fill="currentColor"/></svg>
+  <svg class="abs z3 paw-bg" style="--x:505;  --y:292; --w:76; --h:60; transform:rotate(18deg)"  viewBox="0 0 64 64"><use href="#paw" fill="currentColor"/></svg>
+  <svg class="abs z3 paw-bg" style="--x:1125; --y:294; --w:66; --h:58; transform:rotate(-20deg)" viewBox="0 0 64 64"><use href="#paw" fill="currentColor"/></svg>
+  <svg class="abs z3 paw-bg" style="--x:1324; --y:282; --w:72; --h:68; transform:rotate(14deg)"  viewBox="0 0 64 64"><use href="#paw" fill="currentColor"/></svg>
+  <svg class="abs z3 paw-bg" style="--x:524;  --y:668; --w:42; --h:42; transform:rotate(-8deg)"  viewBox="0 0 64 64"><use href="#paw" fill="currentColor"/></svg>
+  <svg class="abs z3 paw-bg" style="--x:1112; --y:668; --w:48; --h:48; transform:rotate(10deg)"  viewBox="0 0 64 64"><use href="#paw" fill="currentColor"/></svg>
+  <svg class="abs z3 heart" style="--x:558; --y:314; --w:24; --h:22" viewBox="0 0 64 58"><use href="#heart" fill="currentColor"/></svg>
+
+  <!-- искры вокруг заголовка -->
+  <svg class="abs z3" style="--x:420;  --y:344; --w:48; --h:50" viewBox="0 0 48 50"><g class="spark" stroke="#ff5fb8"><path d="M24 12 L14 4"/><path d="M18 26 L4 24"/><path d="M20 38 L10 46"/></g></svg>
+  <svg class="abs z3" style="--x:1214; --y:344; --w:48; --h:50" viewBox="0 0 48 50"><g class="spark" stroke="#ff5fb8"><path d="M24 12 L34 4"/><path d="M30 26 L44 24"/><path d="M28 38 L38 46"/></g></svg>
+  <svg class="abs z3" style="--x:1390; --y:396; --w:50; --h:52" viewBox="0 0 50 52"><g class="spark" stroke="#ffd23f"><path d="M8 6 L14 18"/><path d="M26 4 L26 18"/><path d="M42 30 L30 28"/></g></svg>
+
+  <!-- заголовок -->
+  <h1 style="font-size:0">
+    <span class="t c welcome" style="--x:832; --y:305; --fs:66" data-i18n="vwelcome">Our list of</span>
+    <span class="t c name"    style="--x:840; --y:380; --fs:84" data-i18n="vname">Top Vet Clinics!</span>
+  </h1>
+
+  <!-- линия с лапкой -->
+  <div class="abs divider-line z4" style="--x:614; --y:470; --w:180; --h:4"></div>
+  <div class="abs divider-line z4" style="--x:872; --y:470; --w:180; --h:4"></div>
+  <svg class="abs z4" style="--x:806; --y:452; --w:52; --h:46; color:var(--pink-deep)" viewBox="0 0 64 64"><use href="#paw" fill="currentColor"/></svg>
+
+  <!-- описание -->
+  <p class="abs desc z4" style="--x:432; --y:511; --w:800">
+    <span data-i18n="vd1">Addresses and websites of the best veterinary</span><br>
+    <span data-i18n="vd2">clinics in Slovakia and Czechia.</span>
+    <svg class="ico" viewBox="0 0 64 58"><use href="#heart"/></svg>
+  </p>
+
+  <!-- кнопка -->
+  <a class="abs btn z4" href="#clinics">
+    <span data-i18n="vbtn">See the list</span>
+    <svg class="ico" viewBox="0 0 64 64"><use href="#paw"/></svg>
+  </a>
+
+  <!-- котик и собачка -->
+  <img class="abs z4" src="images/hero-cat.png" alt="" style="--x:222;  --y:386; --w:272; --h:358">
+  <img class="abs z4" src="images/hero-dog.png" alt="" style="--x:1190; --y:400; --w:266; --h:344">
+
+  <!-- животные внизу страницы (когда список длинный) -->
+  <img class="abs z4" src="images/cat-bottom-left.png"  alt="" style="--x:4; --w:181; --h:215; bottom:calc(31 * var(--px))">
+  <img class="abs z4" src="images/cat-bottom-right.png" alt="" style="--x:1470; --w:192; --h:155; bottom:calc(31 * var(--px))">
+
+</main>
+
+
+<script src="lang.js"></script>
+<script>
+  // ============================================================
+  // 1) ТЕКСТЫ ЭТОЙ СТРАНИЦЫ (добавляются к общим переводам из lang.js)
+  // ============================================================
+  Object.assign(TEXTS.en, {
+    vtitle:   "Top vet clinics — mewo-meow-meow",
+    vwelcome: "Our list of",
+    vname:    "Top Vet Clinics!",
+    vd1:      "Addresses and websites of the best veterinary",
+    vd2:      "clinics in Slovakia and Czechia.",
+    vsk:      "Slovakia",
+    vcz:      "Czechia",
+    vbtn:     "See the list",
+    vmap:     "Show on map",
+    vsoon:    "More clinics are coming soon.",
+    vnote:    "Information may change — please check the clinic's website or call before visiting."
+  });
+  Object.assign(TEXTS.sk, {
+    vtitle:   "Top veterinárne kliniky — mewo-meow-meow",
+    vwelcome: "Náš zoznam",
+    vname:    "Najlepších Kliník!",
+    vd1:      "Adresy a weby najlepších veterinárnych",
+    vd2:      "kliník na Slovensku a v Česku.",
+    vsk:      "Slovensko",
+    vcz:      "Česko",
+    vbtn:     "Zobraziť zoznam",
+    vmap:     "Zobraziť na mape",
+    vsoon:    "Ďalšie kliniky pribudnú čoskoro.",
+    vnote:    "Informácie sa môžu zmeniť — pred návštevou si pozrite web kliniky alebo zavolajte."
+  });
+  Object.assign(TEXTS.cs, {
+    vtitle:   "Top veterinární kliniky — mewo-meow-meow",
+    vwelcome: "Náš seznam",
+    vname:    "Nejlepších Klinik!",
+    vd1:      "Adresy a weby nejlepších veterinárních",
+    vd2:      "klinik na Slovensku a v Česku.",
+    vsk:      "Slovensko",
+    vcz:      "Česko",
+    vbtn:     "Zobrazit seznam",
+    vmap:     "Zobrazit na mapě",
+    vsoon:    "Další kliniky přibudou brzy.",
+    vnote:    "Informace se mohou změnit — před návštěvou se podívejte na web kliniky nebo zavolejte."
+  });
+
+  // ============================================================
+  // 2) СПИСОК КЛИНИК — ЗДЕСЬ МЫ БУДЕМ ДОБАВЛЯТЬ НОВЫЕ
+  //    Чтобы добавить клинику, скопируйте один блок { ... },
+  //    поставьте после него запятую и заполните поля.
+  //    note — необязательное короткое описание на трёх языках.
+  // ============================================================
+  const CLINICS = {
+    SK: [
+      {
+        name:    "Univerzitná veterinárna nemocnica UVLF",
+        city:    "Košice",
+        address: "Komenského 73, 041 81 Košice",
+        web:     "https://www.uvlf.sk",
+        note: {
+          en: "University veterinary hospital",
+          sk: "Univerzitná veterinárna nemocnica",
+          cs: "Univerzitní veterinární nemocnice"
+        }
+      }
+    ],
+    CZ: [
+      {
+        name:    "Veterinární univerzita Brno (VETUNI)",
+        city:    "Brno",
+        address: "Palackého tř. 1946/1, 612 42 Brno",
+        web:     "https://www.vfu.cz",
+        note: {
+          en: "University veterinary clinics",
+          sk: "Univerzitné veterinárne kliniky",
+          cs: "Univerzitní veterinární kliniky"
+        }
+      }
+    ]
+  };
+
+  // ============================================================
+  // 3) ПОКАЗ СПИСКА НА СТРАНИЦЕ (трогать не нужно)
+  // ============================================================
+  (function () {
+    var COUNTRIES = [
+      { code: "SK", flag: "flag-sk", title: "vsk" },
+      { code: "CZ", flag: "flag-cz", title: "vcz" }
+    ];
+    var box = document.getElementById("vetSections");
+
+    function esc(s) {
+      return String(s).replace(/[&<>"']/g, function (c) {
+        return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+      });
+    }
+    function safeUrl(u) {
+      try {
+        var p = new URL(String(u).trim());
+        return /^https?:$/.test(p.protocol) ? p.href : "";
+      } catch (e) { return ""; }
+    }
+    function host(u) {
+      try { return new URL(u).hostname.replace(/^www\./, ""); } catch (e) { return u; }
+    }
+
+    function clinicHtml(c) {
+      var note = c.note ? (c.note[currentLang] || c.note.en || "") : "";
+      var url = c.web ? safeUrl(c.web) : "";
+      var mapUrl = "https://www.google.com/maps/search/?api=1&query=" +
+                   encodeURIComponent(c.name + ", " + c.address);
+      return '<article class="clinic">' +
+        '<div class="circle"><svg viewBox="0 0 64 64" fill="#14101f" aria-hidden="true"><use href="#paw"/></svg></div>' +
+        '<div>' +
+          '<h3 class="clinic-name">' + esc(c.name) + '</h3>' +
+          (note ? '<p class="clinic-note">' + esc(note) + '</p>' : '') +
+          '<p class="clinic-addr">' + esc(c.address) + '</p>' +
+          '<p class="clinic-links">' +
+            (url ? '<a class="clinic-link" href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">' + esc(host(url)) + '</a>' : '') +
+            '<a class="clinic-link alt" href="' + esc(mapUrl) + '" target="_blank" rel="noopener noreferrer">' + esc(t("vmap")) + '</a>' +
+          '</p>' +
+        '</div></article>';
+    }
+
+    function render() {
+      box.innerHTML = COUNTRIES.map(function (country) {
+        var list = CLINICS[country.code] || [];
+        return '<section class="vet-section">' +
+          '<h2 class="vet-country"><svg class="vet-flag" viewBox="0 0 60 40" aria-hidden="true"><use href="#' + country.flag + '"/></svg>' +
+          '<span>' + esc(t(country.title)) + '</span></h2>' +
+          '<div class="vet-grid">' + list.map(clinicHtml).join("") +
+          '<div class="clinic clinic--soon">' + esc(t("vsoon")) + '</div></div>' +
+          '</section>';
+      }).join("");
+    }
+
+    window.addEventListener("langchange", render);
+  })();
+
+  // применяем новые тексты к странице
+  setLang(currentLang);
+</script>
+
+<script>
+  // Проверка: все файлы сайта одной версии? Если нет — покажем красное предупреждение.
+  // (Когда сайт будет готов, этот блок можно удалить.)
+  (function () {
+    var cssV = getComputedStyle(document.documentElement).getPropertyValue("--site-version").trim();
+    var jsV  = (typeof SITE_VERSION !== "undefined") ? String(SITE_VERSION) : "нет";
+    if (cssV === "3" && jsV === "3") return;
+    var d = document.createElement("div");
+    d.style.cssText = "position:fixed;left:0;right:0;top:0;z-index:99999;padding:14px 20px;background:#d00;color:#fff;font:700 16px Arial,sans-serif;text-align:center";
+    d.textContent = "Файлы сайта разных версий (style.css: " + (cssV || "нет") + ", lang.js: " + jsV +
+                    "). Замените style.css и lang.js файлами из архива mewo-meow-meow-site.zip.";
+    document.body.appendChild(d);
+  })();
+</script>
+
+</body>
+</html>
