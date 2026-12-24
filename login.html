@@ -338,8 +338,17 @@
 
 <script src="lang.js"></script>
 
-<script type="module">
-  import { AuthService } from './supabase.js';
+<script>
+  let AuthService = null;
+
+  import('./supabase.js')
+    .then(module => {
+      AuthService = module.AuthService;
+      console.log('Supabase подключён');
+    })
+    .catch(error => {
+      console.error('Ошибка Supabase:', error);
+    });
   // ============================================================
   // 1) ТЕКСТЫ СТРАНИЦЫ ВХОДА (добавляются к общим переводам из lang.js)
   // ============================================================
